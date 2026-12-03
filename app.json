@@ -1,0 +1,69 @@
+
+{
+  "project": "WILSAGI",
+  "description": "Willie Salim Giveaway",
+  "version": "1.0.0",
+  "database": "Supabase PostgreSQL",
+  "tables": {
+    "wilsagi_users": {
+      "description": "Data pengguna",
+      "columns": {
+        "id": {"type": "uuid", "primary_key": true, "default": "gen_random_uuid()"},
+        "name": {"type": "text", "nullable": false},
+        "phone": {"type": "text", "nullable": false, "unique": true},
+        "created_at": {"type": "timestamptz", "default": "now()"}
+      }
+    },
+    "wilsagi_giveaways": {
+      "description": "Data program giveaway",
+      "columns": {
+        "id": {"type": "uuid", "primary_key": true, "default": "gen_random_uuid()"},
+        "title": {"type": "text", "nullable": false},
+        "description": {"type": "text", "nullable": true},
+        "image_url": {"type": "text", "nullable": true},
+        "status": {"type": "text", "default": "draft", "enum": ["draft", "upcoming", "active", "completed", "cancelled"]},
+        "start_at": {"type": "timestamptz", "nullable": true},
+        "end_at": {"type": "timestamptz", "nullable": true},
+        "created_at": {"type": "timestamptz", "default": "now()"}
+      }
+    },
+    "wilsagi_prizes": {
+      "description": "Daftar hadiah giveaway",
+      "columns": {
+        "id": {"type": "uuid", "primary_key": true, "default": "gen_random_uuid()"},
+        "giveaway_id": {"type": "uuid", "nullable": false, "references": "wilsagi_giveaways.id", "on_delete": "CASCADE"},
+        "name": {"type": "text", "nullable": false},
+        "image_url": {"type": "text", "nullable": true},
+        "quantity": {"type": "integer", "default": 1, "minimum": 1}
+      }
+    },
+    "wilsagi_participants": {
+      "description": "Peserta giveaway",
+      "columns": {
+        "id": {"type": "uuid", "primary_key": true, "default": "gen_random_uuid()"},
+        "giveaway_id": {"type": "uuid", "nullable": false, "references": "wilsagi_giveaways.id", "on_delete": "CASCADE"},
+        "user_id": {"type": "uuid", "nullable": false, "references": "wilsagi_users.id", "on_delete": "CASCADE"},
+        "created_at": {"type": "timestamptz", "default": "now()"}
+      },
+      "constraints": {"unique": ["giveaway_id", "user_id"]}
+    },
+    "wilsagi_winners": {
+      "description": "Pemenang giveaway",
+      "columns": {
+        "id": {"type": "uuid", "primary_key": true, "default": "gen_random_uuid()"},
+        "giveaway_id": {"type": "uuid", "nullable": false, "references": "wilsagi_giveaways.id", "on_delete": "CASCADE"},
+        "prize_id": {"type": "uuid", "nullable": false, "references": "wilsagi_prizes.id", "on_delete": "RESTRICT"},
+        "user_id": {"type": "uuid", "nullable": false, "references": "wilsagi_users.id", "on_delete": "RESTRICT"},
+        "created_at": {"type": "timestamptz", "default": "now()"}
+      }
+    }
+  },
+  "relationships": [
+    {"from": "wilsagi_prizes.giveaway_id", "to": "wilsagi_giveaways.id", "type": "many-to-one"},
+    {"from": "wilsagi_participants.giveaway_id", "to": "wilsagi_giveaways.id", "type": "many-to-one"},
+    {"from": "wilsagi_participants.user_id", "to": "wilsagi_users.id", "type": "many-to-one"},
+    {"from": "wilsagi_winners.giveaway_id", "to": "wilsagi_giveaways.id", "type": "many-to-one"},
+    {"from": "wilsagi_winners.prize_id", "to": "wilsagi_prizes.id", "type": "many-to-one"},
+    {"from": "wilsagi_winners.user_id", "to": "wilsagi_users.id", "type": "many-to-one"}
+  ]
+}
